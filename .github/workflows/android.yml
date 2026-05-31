@@ -19,10 +19,10 @@ jobs:
         java-version: '21'
     - name: Check out dav4jvm dependency
       run: |
-        git clone https://github.com/bitfireAT/dav4jvm.git ../dav4jvm
-        git -C ../dav4jvm checkout 02fe1a95e6b86e323bec3784d7d2fe2d4081dde6
+        git clone https://github.com/bitfireAT/dav4jvm.git ../build
+        git -C ../build checkout 02fe1a95e6b86e323bec3784d7d2fe2d4081dde6
     - name: Publish dav4jvm dependency to Maven local
-      working-directory: ../dav4jvm
+      working-directory: ../build
       run: ./gradlew publishToMavenLocal
       env:
         GIT_COMMIT: 02fe1a95e6
