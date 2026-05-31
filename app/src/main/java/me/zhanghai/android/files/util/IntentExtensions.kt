@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.util
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -103,6 +104,7 @@ fun Uri.createEditIntent(mimeType: MimeType): Intent =
     Intent(Intent.ACTION_EDIT)
         // Calling setType() will clear data.
         .setDataAndType(this, mimeType.intentType)
+        .setDataClip(this)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
 
 fun MimeType.createPickFileIntent(allowMultiple: Boolean = false) =
@@ -164,13 +166,18 @@ fun Uri.createViewIntent(mimeType: MimeType): Intent =
     Intent(Intent.ACTION_VIEW)
         // Calling setType() will clear data.
         .setDataAndType(this, mimeType.intentType)
+        .setDataClip(this)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
 @Suppress("DEPRECATION")
 fun Uri.createInstallPackageIntent(): Intent =
     Intent(Intent.ACTION_INSTALL_PACKAGE)
         .setDataAndType(this, MimeType.APK.value)
+        .setDataClip(this)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+private fun Intent.setDataClip(uri: Uri): Intent =
+    apply { clipData = ClipData.newRawUri("", uri) }
 
 fun Uri.createCaptureImage(): Intent =
     Intent(MediaStore.ACTION_IMAGE_CAPTURE)

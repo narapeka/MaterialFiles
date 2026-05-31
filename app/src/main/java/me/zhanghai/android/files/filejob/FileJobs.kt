@@ -1476,7 +1476,8 @@ class InstallApkJob(private val file: Path) : FileJob() {
 class OpenFileJob(
     private val file: Path,
     private val mimeType: MimeType,
-    private val withChooser: Boolean
+    private val withChooser: Boolean,
+    private val includeOpenAsIntent: Boolean = withChooser
 ) : FileJob() {
     override fun run() {
         open(
@@ -1488,10 +1489,14 @@ class OpenFileJob(
                 .apply { extraPath = file }
                 .let {
                     if (withChooser) {
-                        it.withChooser(
-                            OpenFileAsDialogActivity::class.createIntent()
-                                .putArgs(OpenFileAsDialogFragment.Args(file))
-                        )
+                        if (includeOpenAsIntent) {
+                            it.withChooser(
+                                OpenFileAsDialogActivity::class.createIntent()
+                                    .putArgs(OpenFileAsDialogFragment.Args(file))
+                            )
+                        } else {
+                            it.withChooser()
+                        }
                     } else {
                         it
                     }

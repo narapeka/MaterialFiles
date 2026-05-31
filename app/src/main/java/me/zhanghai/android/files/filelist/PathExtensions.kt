@@ -5,8 +5,10 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.os.Build
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.isMedia
 import me.zhanghai.android.files.file.isSupportedArchive
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -27,3 +29,9 @@ val Path.isLocalPath: Boolean
 
 val Path.isRemotePath: Boolean
     get() = !isLocalPath
+
+fun Path.shouldOpenWithFileJob(mimeType: MimeType): Boolean =
+    isArchivePath
+        // Before API 26 our FileProvider can only expose non-local files as a sequential pipe.
+        // Media players commonly require seeking, so cache remote media before handing it off.
+        || (isRemotePath && mimeType.isMedia && Build.VERSION.SDK_INT < Build.VERSION_CODES.O)
