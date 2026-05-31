@@ -26,6 +26,14 @@ jobs:
       run: ./gradlew publishToMavenLocal
       env:
         GIT_COMMIT: 02fe1a95e6
+    - name: Alias dav4jvm Maven coordinates
+      run: |
+        SOURCE="$HOME/.m2/repository/com/github/bitfireAT/build/02fe1a95e6"
+        TARGET="$HOME/.m2/repository/com/github/bitfireAT/dav4jvm/02fe1a95e6"
+        mkdir -p "$TARGET"
+        cp "$SOURCE/build-02fe1a95e6.jar" "$TARGET/dav4jvm-02fe1a95e6.jar"
+        sed 's/<artifactId>build<\/artifactId>/<artifactId>dav4jvm<\/artifactId>/' \
+          "$SOURCE/build-02fe1a95e6.pom" > "$TARGET/dav4jvm-02fe1a95e6.pom"
     - name: Build with Gradle
       run: ./gradlew assembleDebug lintVitalRelease
     - name: Upload artifact
